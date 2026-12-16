@@ -10,7 +10,7 @@ approval window, and the client reclaims it if the deadline passes
 unclaimed. No intermediary, no chargebacks, settlement in ~5 seconds for a
 fraction of a cent.
 
-![Claimed escrow in the demo UI](领取成功截图.png)
+![Claimed escrow in the demo UI](screenshot-claimed.png)
 
 ## Who it's for
 
@@ -90,8 +90,8 @@ All runs below executed 2026-12-16 against Horizon testnet
 
 - Lock tx: [`ce09c9db…9450`](https://stellar.expert/explorer/testnet/tx/ce09c9db1b8eb463ebcfe573f5530b6c9b39c0345fa6f964368de679a8b99450)
 - Claim tx: [`15c7589d…8131`](https://stellar.expert/explorer/testnet/tx/15c7589d7d514f74bcca9150d614faaf9be8ca614572808086ea90a4588c8131)
-- Screenshots: [`锁定托管截图.png`](锁定托管截图.png),
-  [`领取成功截图.png`](领取成功截图.png)
+- Screenshots: [`screenshot-locked.png`](screenshot-locked.png),
+  [`screenshot-claimed.png`](screenshot-claimed.png)
 
 ## Architecture
 
