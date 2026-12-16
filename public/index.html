@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Milestone Escrow — Cross-Border Freelance Payments on Stellar</title>
+<style>
+  :root { --ink:#14213d; --muted:#5b6b82; --accent:#5b3df5; --accent2:#00a878; --bg:#f6f7fb; --card:#fff; --line:#e3e7f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:linear-gradient(120deg,#1b1040,#3b1d8f 55%,#5b3df5); color:#fff; padding:40px 20px 32px; }
+  .wrap { max-width:980px; margin:0 auto; padding:0 20px; }
+  header h1 { margin:0 0 8px; font-size:32px; letter-spacing:-.02em; }
+  header p { margin:0; max-width:720px; line-height:1.55; color:#d9d2ff; }
+  .badge { display:inline-block; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35);
+           padding:3px 10px; border-radius:999px; font-size:12px; margin-bottom:14px; }
+  main { padding:26px 0 60px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin-bottom:18px;
+          box-shadow:0 1px 3px rgba(20,33,61,.05); }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  .card .sub { color:var(--muted); font-size:14px; margin:0 0 16px; line-height:1.5; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:720px){ .grid2{grid-template-columns:1fr;} }
+  .acct { border:1px solid var(--line); border-radius:10px; padding:14px; background:#fbfcfe; }
+  .acct .role { font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--accent); }
+  .addr { font-family:ui-monospace,Menlo,monospace; font-size:12px; word-break:break-all; color:var(--muted); margin:6px 0; }
+  .bal { font-size:22px; font-weight:700; }
+  .bal small { font-size:13px; color:var(--muted); font-weight:500; }
+  label { display:block; font-size:13px; font-weight:600; margin:12px 0 5px; }
+  input, select { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:9px; font-size:15px; background:#fff; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:9px; padding:11px 18px; font-size:15px;
+           font-weight:600; cursor:pointer; }
+  button:hover:not(:disabled){ filter:brightness(1.08); }
+  button:disabled { background:#c6cbd8; cursor:not-allowed; }
+  button.green { background:var(--accent2); }
+  button.ghost { background:#eef0f7; color:var(--ink); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .escrow { border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:12px; background:#fbfcfe; }
+  .escrow .title { font-weight:700; }
+  .escrow .meta { color:var(--muted); font-size:13px; margin:4px 0 10px; line-height:1.6; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; }
+  .pill.wait { background:#fff3d6; color:#8a6100; }
+  .pill.ready { background:#dcf5ea; color:#067a55; }
+  .pill.done { background:#e8ebf3; color:var(--muted); }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  #log { font-family:ui-monospace,Menlo,monospace; font-size:12.5px; line-height:1.7; white-space:pre-wrap; word-break:break-all; }
+  .warn { background:#fff8e6; border:1px solid #f0d48a; border-radius:10px; padding:12px 16px; font-size:13.5px; line-height:1.55; }
+  .how { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media (max-width:720px){ .how{grid-template-columns:1fr;} }
+  .how div { background:#fbfcfe; border:1px solid var(--line); border-radius:10px; padding:14px; font-size:14px; line-height:1.55; }
+  .how b { display:block; margin-bottom:5px; }
+  footer { color:var(--muted); font-size:13px; padding:0 0 40px; line-height:1.6; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">Stellar Hacks: Full Orbit · Testnet MVP</span>
+    <h1>Milestone Escrow</h1>
+    <p>Cross-border freelancers deliver first and hope to get paid weeks later — or never.
+       Milestone Escrow locks the client's payment on Stellar <em>before</em> work starts.
+       The freelancer claims it after an approval window; if the work never arrives,
+       the client reclaims it after the deadline. No intermediary, no chargebacks, fees under a cent.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="card">
+    <h2>How it works</h2>
+    <p class="sub">Built on Stellar <b>Claimable Balances</b> — a native escrow primitive with time-based claim predicates, no smart contract needed.</p>
+    <div class="how">
+      <div><b>1 · Client locks payment</b>Funds move into a claimable balance naming both parties. Neither side can move them outside the agreed windows.</div>
+      <div><b>2 · Freelancer delivers &amp; claims</b>After the approval delay (client's review window), the freelancer claims the full amount in one transaction.</div>
+      <div><b>3 · Or client reclaims</b>If the deadline passes unclaimed, the freelancer's window closes and the client reclaims everything.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Step 1 — Demo accounts</h2>
+    <p class="sub">One click creates a client and a freelancer account on Stellar testnet, funded by Friendbot.
+       Keys live only in your browser's localStorage.</p>
+    <div class="row">
+      <button id="btnAccounts">Generate &amp; fund demo accounts</button>
+      <button id="btnReset" class="ghost">Reset</button>
+      <span id="acctStatus" style="color:var(--muted);font-size:14px"></span>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="acct"><div class="role">Client</div><div class="addr" id="clientAddr">—</div>
+        <div class="bal" id="clientBal">— <small>XLM</small></div></div>
+      <div class="acct"><div class="role">Freelancer</div><div class="addr" id="freelancerAddr">—</div>
+        <div class="bal" id="freelancerBal">— <small>XLM</small></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Step 2 — Lock a milestone payment</h2>
+    <p class="sub">Example: a localized video episode. The demo preset uses a 1-minute approval window so you can claim right away;
+       the realistic preset mirrors a real engagement.</p>
+    <label>Milestone title</label>
+    <input id="fTitle" value="Ep.12 localized video" maxlength="28" />
+    <div class="grid2">
+      <div><label>Amount (XLM)</label><input id="fAmount" type="number" value="250" min="1" step="any" /></div>
+      <div><label>Preset</label>
+        <select id="fPreset">
+          <option value="demo">Demo — claim in 1 min, reclaim after 15 min</option>
+          <option value="real">Realistic — claim in 3 days, reclaim after 14 days</option>
+          <option value="custom">Custom (minutes below)</option>
+        </select></div>
+      <div><label>Approval delay (minutes)</label><input id="fDelay" type="number" value="1" min="0" step="any" /></div>
+      <div><label>Reclaim deadline (minutes)</label><input id="fReclaim" type="number" value="15" min="1" step="any" /></div>
+    </div>
+    <label>Freelancer address</label>
+    <input id="fFreelancer" placeholder="G..." />
+    <div class="row" style="margin-top:16px">
+      <button id="btnCreate" disabled>Lock payment in escrow</button>
+      <span id="createStatus" style="color:var(--muted);font-size:14px"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Step 3 — Escrows</h2>
+    <p class="sub">Live from Horizon testnet. Buttons unlock exactly when the on-chain predicate window opens.</p>
+    <div id="escrowList"><p style="color:var(--muted)">No escrows yet.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Activity</h2>
+    <div id="log">Ready.</div>
+  </div>
+
+  <div class="warn"><b>Testnet only.</b> Demo keys are generated in your browser and stored in localStorage.
+    Never reuse them on mainnet or send real funds to these addresses.</div>
+</main>
+
+<footer class="wrap">
+  Milestone Escrow · Stellar testnet · Horizon + Claimable Balances ·
+  <a href="https://stellar.expert/explorer/testnet" target="_blank" rel="noreferrer">stellar.expert testnet explorer</a>
+</footer>
+
+<script src="app.bundle.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "milestone-escrow",
+  "version": "1.0.0",
+  "description": "Milestone escrow for cross-border freelancers, built on Stellar Claimable Balances (testnet MVP)",
+  "main": "server.js",
+  "scripts": {
+    "test": "node scripts/e2e-test.mjs",
+    "build": "esbuild src/app.js --bundle --minify --outfile=public/app.bundle.js",
+    "start": "npm run build && node server.js",
+    "test:reclaim": "node scripts/reclaim-test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0"
+  },
+  "type": "module"
+}
